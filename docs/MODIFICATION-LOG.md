@@ -20,3 +20,4 @@ Build numbers are cumulative modification counts. The current value is stored in
 | 36 | Fully qualified generated screen, init, item, block, effect, and mod-root references across GUI/block templates to make regenerated large workspaces import-format independent. |
 | 37 | Fixed GUI slider feedback by suppressing network sends while applying menu-state updates, and removed the workspacebase prebuilt Gradle cache so workspace setup precedes Java model/compile work. |
 | 38 | Removed the GUI-open slider state echo that reset values to zero and copied player head/limb pose rotations onto custom armor models. |
+| 39 | Ported the stable 2026.3 release generator template fixes for data-pack JSON escaping, non-boss checks, redstone local names, item renderer null-level handling, and newline-safe metadata; aligned ForgeGradle 7.0.40, Gradle 9.9.2, MCreator 2026.3.48716, the supported version list, and the CC BY 4.0 license. |

@@ -4,28 +4,28 @@
 
 | Item | Value |
 | --- | --- |
-| Baseline generator | MCreator 2026.3.44621 NeoForge 1.21.1 generator |
+| Baseline generator | MCreator 2026.3.44621 EAP NeoForge 1.21.1 generator |
 | Baseline platform | NeoForge 21.1.265 |
 | Target generator | `generator-forge-1.21.1` |
 | Target platform | Minecraft Forge 52.1.21 |
 | Target Minecraft | 1.21.1 |
-| Target MCreator | 2026.3.44621 |
-| Generator project Gradle | 9.9.1 |
-| Generated project Gradle | 9.9.1 |
+| Target MCreator | 2026.3.48716 |
+| Generator project Gradle | 9.9.2 |
+| Generated project Gradle | 9.9.2 with ForgeGradle 7.0.40 |
 | Generated project Java | 21 |
 
-The baseline generator is the official 2026.3 NeoForge 1.21.1 generator. The target generator keeps its mod-element coverage and 1.21.1 data pack resources, then replaces every NeoForge platform surface with the Forge 52.1.21 equivalent.
+The baseline generator is the official 2026.3.44621 EAP NeoForge 1.21.1 generator. The target generator keeps its mod-element coverage and 1.21.1 data pack resources, then replaces every NeoForge platform surface with the Forge 52.1.21 equivalent on the stable 2026.3.48716 release.
 
 ## Architecture
 
 - `forge-1.21.1` is the only discoverable generator. It owns all mod-element definitions, platform templates, mappings, triggers, procedures, and workspace files.
 - `forge-datapack-1.21.1` is an import-only resource tree. It has no `generator.yaml`, no definitions, and no workspace base, so it supplies recipes, loot tables, tags, dimensions, features, structures, advancements, damage types, enchantments, functions, and utility templates without becoming a second generator.
-- The generated workspace uses ForgeGradle 7, Gradle 9.9.1, Java 21, `mods.toml`, `META-INF`, and the Forge `runClient` / `runServer` tasks.
+- The generated workspace uses ForgeGradle 7.0.40, Gradle 9.9.2, Java 21, `mods.toml`, `META-INF`, and the Forge `runClient` / `runServer` tasks.
 - Forge mechanisms replace NeoForge mechanisms for registries, capabilities, networking, events, variables, biome modifiers, loot modifiers, client extensions, and data attachments.
 
 ## New-Features Applicability
 
-The baseline MCreator version is 2026.3.44621 and the target MCreator version is the same. The interval defined by `new_features_from_2021.md` as "after baseline, through target" is therefore empty. A per-item blocking-feature table is not applicable for this migration.
+The baseline is MCreator 2026.3.44621 EAP and the target is the stable 2026.3.48716 release. The release delta changes eight files in the 1.21.1 generator: three data-pack templates, four NeoForge templates, and one resource-pack template. No 1.21.1 element definitions, mappings, triggers, procedures, or feature surfaces were added. The plugin ports the seven files that apply to the Forge generator; the resource-pack template is not part of this plugin, so a per-item blocking-feature table is not required.
 
 The baseline 2026.3 feature surface is retained in full. All mod-element generation, trigger, procedure, variable, JSON, resource, import-organization, and code-provider phases pass in the integration harness.
 
@@ -69,7 +69,8 @@ The baseline 2026.3 feature surface is retained in full. All mod-element generat
 - The integration harness reported success for workspace setup, texture references, base generation, resource setup, sample elements, mod-element generation, pack maker tools, procedure triggers, procedure blocks, variables, JSON triggers, command arguments, feature blocks, enchantment effects, AI task blocks, regeneration, JSON verification, import organization, and code provider.
 - The full 2026.3 `GeneratorsTest` suite completed 22 tests with only `Testing workspace build with mod elements` and `Testing server run` failing at the sandboxed ForgeGradle AccessTransformer step; all generation tests, including dimension portals, passed.
 - Generated Java was checked against the Forge 52.1.21 source tree. The remaining offline javac diagnostics are attributable to the proxy classpath lacking Forge's `ItemStack` capability patch, Forge's item client callback, and Forge's client GUI event; each call site was verified against the 52.1.21 sources.
-- The generated workspace compiled with the ForgeGradle 7 toolchain and launched a Forge 52.1.21 client outside MCreator's integrated Gradle action. The client loaded the generated mod and reached world creation.
+- The stable-release generator delta was ported: JSON-string escaping for data-pack advancement and enchantment descriptions, `Entity#canUsePortal` for the non-boss predicate, unique redstone local names, the client item renderer null-level guard and shared `ageInTicks`, and `StringUtils.escapeStringWithNewlines` for `mods.toml` and `pack.mcmeta` descriptions.
+- Build 39 regenerated the redstone workspace headlessly; its 136 generated Java files compiled with ForgeGradle 7.0.40 and Gradle 9.9.2 (968,285-byte jar) against the Forge 52.1.21 classpath. The melon workspace generated 347 Java files without template errors. A full client launch was not repeated for build 39 because the execution sandbox cannot start CEF; the build-38 client-launch evidence remains the runtime reference.
 - The custom channel was exercised end to end: three player-variable and saved-data packets were decoded once, with zero empty-payload or unknown-payload warnings after marking the payload handled.
 - Mob loot was exercised with a fallback loot manager after Forge failed to initialize it in the development client; a summoned cow was killed without a `LootModifierManager` crash. The fallback also loaded global loot data from the server resource manager.
 - A headless conversion probe successfully converted every Java mod-element workspace from `test-2026.2` down to `test-2019.5`; the only failures were Bedrock and datapack workspaces whose generators were intentionally unavailable in that isolated run. Converted workspaces with custom code that still calls NeoForge or legacy APIs are not compile-valid; conversion regenerates MCreator elements, not arbitrary user Java.
@@ -86,5 +87,5 @@ The baseline 2026.3 feature surface is retained in full. All mod-element generat
 - Mixin configurations are optional and use `defaultRequire=0`. Refmaps are not generated by the offline workspace.
 - The custom biome preset bridge uses reflection over the private preset provider field. It is runtime-guarded and falls back to the original provider on failure.
 - Block entity persistent data is stored in a generator-owned SavedData map keyed by dimension and block position. It is not the NeoForge per-block-entity persistent data map.
-- MCreator's integrated ForgeGradle AccessTransformer step is blocked by the execution sandbox. Direct Gradle compilation and a client launch were validated separately in the same workspace.
+- MCreator's integrated ForgeGradle AccessTransformer step is blocked by the execution sandbox. Direct Gradle compilation was validated separately; build 39 was not launched in the client because CEF cannot start in this sandbox.
 - If Forge 52.1.21 does not fire its loot reload path, the generated `mod` class installs a fallback `LootModifierManager` at player login and loads global loot data manually. A failed manual load logs a warning and leaves global loot modifiers inactive for that session instead of crashing mob loot.
