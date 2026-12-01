@@ -23,7 +23,7 @@
 
 ## Fixes
 
-Fixed 29 bugs.
+Fixed 31 bugs.
 
 - Forge registry and capability replacements no longer reference NeoForge types.
 - Fluid blocks, buckets, and fluid types use Forge 1.21.1 APIs.
@@ -44,7 +44,9 @@ Fixed 29 bugs.
 - Custom network messages set `context.setPacketHandled(true)` after dispatch so Forge does not schedule the same payload a second time on the render thread and consume it twice.
 - The generated mod installs a guarded, data-populated `LootModifierManager` fallback when Forge 52.1.21 leaves it uninitialized in the development client; normal servers where Forge initializes the manager are unaffected.
 - Custom potion-effect procedure expressions resolve `RegistryObject` effects through `getHolder().orElseThrow()` instead of passing the registry object directly.
-- Generated procedure calls are fully qualified and block, block-entity, plant, init, and brewing templates carry the imports needed when a converted workspace does not run a Gradle sync first. The workspace base includes a Forge 52.1.21 import cache for initial code organization.
+- Generated procedure calls and key cross-package references are fully qualified, and templates carry explicit imports needed when a converted workspace has not yet built its import tree. The prebuilt workspacebase Gradle cache was removed so MCreator workspace setup completes before the Java model and compile step.
+- GUI sliders no longer echo their initial value during screen initialization, and menu-state updates suppress slider network sends to prevent the value from oscillating between the default and the stored value.
+- Custom armor models copy the default humanoid part positions and rotations rather than only translating the helmet bone.
 
 ## Known Limitations
 
