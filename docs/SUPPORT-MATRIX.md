@@ -22,7 +22,7 @@ needs its own build, client/server and gameplay acceptance test.
 | --- | --- |
 | Generator | `forge-1.21.1` |
 | Plugin | `generator-forge-1.21.1` |
-| Generator snapshot | `2026.3-1.0.1.39-beta` |
+| Generator snapshot | `2026.3-1.0.1.50-beta` |
 | MCreator target | `2026.3.48716` (stable) |
 | Minecraft | `1.21.1` |
 | Forge | `52.1.21` |
